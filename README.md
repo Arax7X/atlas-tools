@@ -23,3 +23,11 @@ python3 scripts/repo-summary.py .
 python3 -m unittest discover -s tests -p 'test_*.py'
 bash -n scripts/*.sh
 ```
+
+## Unified launcher
+
+```bash
+./bin/atlas-tools file-check .
+./bin/atlas-tools clean-text README.md --check
+./bin/atlas-tools repo-summary .
+```
