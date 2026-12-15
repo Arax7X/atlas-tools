@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command_name=${1:-}
+shift || true
+
+case "$command_name" in
+  file-check)
+    exec "$(dirname "$0")/../scripts/file-check.sh" "$@"
+    ;;
+  clean-text)
+    exec python3 "$(dirname "$0")/../python/clean_text.py" "$@"
+    ;;
+  repo-summary)
+    exec python3 "$(dirname "$0")/../scripts/repo-summary.py" "$@"
+    ;;
+  *)
+    echo "Usage: atlas-tools <file-check|clean-text|repo-summary> [arguments]" >&2
+    exit 1
+    ;;
+esac
