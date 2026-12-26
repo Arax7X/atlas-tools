@@ -65,7 +65,7 @@ It also cannot see copies GitHub keeps, such as old pull requests.
 ```yaml
 repos:
   - repo: https://github.com/Arax7X/atlas-tools
-    rev: v0.3.0
+    rev: v0.3.1
     hooks:
       - id: atlas-check
       - id: atlas-secrets
