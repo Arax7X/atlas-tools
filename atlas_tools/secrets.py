@@ -3,9 +3,12 @@
 import re
 
 PATTERNS = [
-    ("private key", r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY"),
+    ("private key", r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY"),
     ("AWS access key", r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     ("GitHub token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})"),
+    ("Anthropic API key", r"\bsk-ant-[A-Za-z0-9_-]{32,}"),
+    ("OpenAI API key", r"\bsk-(?:proj-|svcacct-)[A-Za-z0-9_-]{40,}"),
+    ("npm token", r"\bnpm_[A-Za-z0-9]{36}\b"),
     ("Slack token", r"\bxox[abprs]-[A-Za-z0-9-]{20,}"),
     ("Stripe live key", r"\b[sr]k_live_[A-Za-z0-9]{20,}"),
     ("Google API key", r"\bAIza[0-9A-Za-z_-]{35}"),

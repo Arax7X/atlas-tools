@@ -3,6 +3,8 @@
 from pathlib import Path
 
 MARKDOWN = {".md", ".markdown"}
+# A space at the start or end of a patch line is part of the patch.
+PATCHES = {".patch", ".diff"}
 
 
 def _is_hard_break(path: Path, line: str) -> bool:
@@ -15,8 +17,20 @@ def _is_hard_break(path: Path, line: str) -> bool:
     )
 
 
-def problems(path: Path, text: str):
-    """Yield (line_number, problem) pairs."""
+def _unix(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def problems(path: Path, text: str, crlf: bool = False):
+    """Yield (line_number, problem) pairs. `crlf` means CRLF is expected."""
+    if path.suffix.lower() in PATCHES:
+        return
+    if crlf:
+        text = text.replace("\r\n", "\n")
+    # Old Mac files end lines with a bare CR.
+    if "\r" in text.replace("\r\n", ""):
+        yield 1, "bare carriage return"
+        text = text.replace("\r\n", "\0").replace("\r", "\n").replace("\0", "\r\n")
     lines = text.split("\n")
     for number, raw in enumerate(lines, 1):
         line = raw.removesuffix("\r")
@@ -30,11 +44,13 @@ def problems(path: Path, text: str):
         yield len(lines), "no newline at end of file"
 
 
-def clean(path: Path, text: str) -> str:
+def clean(path: Path, text: str, crlf: bool = False) -> str:
     """Fix everything except merge markers, which need a human."""
-    lines = text.replace("\r\n", "\n").split("\n")
+    if path.suffix.lower() in PATCHES:
+        return text
+    lines = _unix(text).split("\n")
     fixed = [line if _is_hard_break(path, line) else line.rstrip() for line in lines]
     result = "\n".join(fixed)
     if result and not result.endswith("\n"):
         result += "\n"
-    return result
+    return result.replace("\n", "\r\n") if crlf else result

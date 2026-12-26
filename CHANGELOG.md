@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+- `fix` no longer rewrites patch files, and keeps CRLF in batch files and wherever
+  Git is set to use it
+- Old-style line endings (bare carriage returns) are fixed completely
+- `secrets` now reads UTF-16 and Latin-1 files and files up to 50 MB, and knows
+  more key formats
+- Files that cannot be checked are named instead of silently skipped
+- `summary` covers the whole repository when run from a subfolder
+
 ## 0.3.0
 
 - New `history` command: finds public email addresses in commit authors, committers

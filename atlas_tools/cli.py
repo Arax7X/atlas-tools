@@ -6,39 +6,50 @@ from collections import Counter
 from pathlib import Path
 
 from . import __version__, history, secrets, whitespace
-from .files import collect, read_text
+from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, unreadable, wants_crlf
 
 
-def _scan(paths, finder):
-    findings, checked = [], 0
+def _scan(paths, finder, reader=read_text, limit=MAX_BYTES):
+    findings, checked, skipped = [], 0, []
     for path in collect(paths):
-        text = read_text(path)
+        text = reader(path)
         if text is None:
+            if unreadable(path, limit):
+                skipped.append(str(path))
             continue
         checked += 1
         findings += [
             {"file": str(path), "line": line, "problem": problem}
             for line, problem in finder(path, text)
         ]
-    return findings, checked
+    return findings, checked, skipped
 
 
-def _report(findings, checked, as_json):
+def _report(findings, checked, skipped, as_json):
     if as_json:
-        print(json.dumps({"checked": checked, "findings": findings}, indent=2))
+        print(json.dumps(
+            {"checked": checked, "skipped": skipped, "findings": findings}, indent=2))
     else:
         for f in findings:
             print(f"{f['file']}:{f['line']}: {f['problem']}")
+        for name in skipped:
+            print(f"not checked (not UTF-8 or too large): {name}", file=sys.stderr)
         print(f"{len(findings)} problem(s) in {checked} file(s)")
     return 1 if findings else 0
 
 
+def _problems(path, text):
+    return whitespace.problems(path, text, "\r\n" in text and wants_crlf(path))
+
+
 def check(args):
-    return _report(*_scan(args.paths, whitespace.problems), args.json)
+    return _report(*_scan(args.paths, _problems), args.json)
 
 
 def scan_secrets(args):
-    return _report(*_scan(args.paths, lambda _path, text: secrets.find(text)), args.json)
+    found = _scan(args.paths, lambda _path, text: secrets.find(text),
+                  read_loose, SECRET_MAX_BYTES)
+    return _report(*found, args.json)
 
 
 def fix(args):
@@ -47,7 +58,7 @@ def fix(args):
         text = read_text(path)
         if text is None:
             continue
-        cleaned = whitespace.clean(path, text)
+        cleaned = whitespace.clean(path, text, "\r\n" in text and wants_crlf(path))
         if cleaned != text:
             changed += 1
             if not args.dry_run:
@@ -63,9 +74,11 @@ def summary(args):
             ["git", "-C", args.root, *command], capture_output=True, text=True
         )
 
-    if git("rev-parse", "--git-dir").returncode != 0:
+    top = git("rev-parse", "--show-toplevel")
+    if top.returncode != 0:
         print(f"not a Git repository: {args.root}", file=sys.stderr)
         return 2
+    args.root = top.stdout.strip()
     branch = git("branch", "--show-current").stdout.strip() or "(detached)"
     files = [f for f in git("ls-files", "-z").stdout.split("\0") if f]
     types = Counter(Path(f).suffix or "[no extension]" for f in files).most_common(10)

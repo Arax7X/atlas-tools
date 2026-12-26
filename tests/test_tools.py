@@ -22,6 +22,8 @@ def run(*argv):
 
 
 class Repo(unittest.TestCase):
+    """A temporary folder to run commands against."""
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -33,6 +35,8 @@ class Repo(unittest.TestCase):
         path.write_bytes(data.encode() if isinstance(data, str) else data)
         return path
 
+
+class Tools(Repo):
     def test_check_reports_line_numbers(self):
         self.write("a.py", "x = 1 \ny = 2\r\n<<<<<<< HEAD\nz")
         code, out = run("check", "--json", str(self.root))

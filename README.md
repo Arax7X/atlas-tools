@@ -76,6 +76,8 @@ repos:
 - Files ignored by Git are skipped, as are binary files and files over 5 MB.
 - Markdown's two-space line break is kept.
 - `fix` never removes merge markers; those need you to choose.
+- `fix` leaves `.patch` and `.diff` files alone, and keeps CRLF in `.bat` and `.cmd`
+  files and wherever `.gitattributes` or `core.autocrlf` asks for it.
 - The secret scan knows a handful of common formats. A clean result does not prove
   there are no secrets, and it does not look at Git history.
 - To allow a known fake value, put `atlas: allow-secret` on that line.
