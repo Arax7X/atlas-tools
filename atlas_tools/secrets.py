@@ -1,0 +1,26 @@
+"""Spotting credentials that should not be committed."""
+
+import re
+
+PATTERNS = [
+    ("private key", r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY"),
+    ("AWS access key", r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    ("GitHub token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})"),
+    ("Slack token", r"\bxox[abprs]-[A-Za-z0-9-]{20,}"),
+    ("Stripe live key", r"\b[sr]k_live_[A-Za-z0-9]{20,}"),
+    ("Google API key", r"\bAIza[0-9A-Za-z_-]{35}"),
+    ("Discord webhook", r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]{40,}"),
+    ("Slack webhook", r"https://hooks\.slack\.com/services/T\w+/B\w+/\w{20,}"),
+]
+COMPILED = [(name, re.compile(pattern)) for name, pattern in PATTERNS]
+ALLOW = "atlas: allow-secret"
+
+
+def find(text: str):
+    """Yield (line_number, kind). The secret itself is never returned."""
+    for number, line in enumerate(text.split("\n"), 1):
+        if ALLOW in line:
+            continue
+        for name, pattern in COMPILED:
+            if pattern.search(line):
+                yield number, name

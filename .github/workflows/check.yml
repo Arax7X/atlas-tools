@@ -6,14 +6,18 @@ on:
 
 jobs:
   test:
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3"
-      - name: Run tests
-        run: python3 -m unittest discover -s tests -p 'test_*.py'
-      - name: Check shell syntax
-        run: bash -n scripts/*.sh
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+      - run: pip install .
+      - name: Check this repository with itself
+        run: |
+          atlas-tools check .
+          atlas-tools secrets .

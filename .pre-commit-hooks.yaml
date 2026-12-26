@@ -1,0 +1,10 @@
+- id: atlas-check
+  name: whitespace and merge markers
+  entry: atlas-tools check
+  language: python
+  types: [text]
+- id: atlas-secrets
+  name: secret scan
+  entry: atlas-tools secrets
+  language: python
+  types: [text]

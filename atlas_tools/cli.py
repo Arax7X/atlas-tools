@@ -1,0 +1,109 @@
+import argparse
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+from . import __version__, secrets, whitespace
+from .files import collect, read_text
+
+
+def _scan(paths, finder):
+    findings, checked = [], 0
+    for path in collect(paths):
+        text = read_text(path)
+        if text is None:
+            continue
+        checked += 1
+        findings += [
+            {"file": str(path), "line": line, "problem": problem}
+            for line, problem in finder(path, text)
+        ]
+    return findings, checked
+
+
+def _report(findings, checked, as_json):
+    if as_json:
+        print(json.dumps({"checked": checked, "findings": findings}, indent=2))
+    else:
+        for f in findings:
+            print(f"{f['file']}:{f['line']}: {f['problem']}")
+        print(f"{len(findings)} problem(s) in {checked} file(s)")
+    return 1 if findings else 0
+
+
+def check(args):
+    return _report(*_scan(args.paths, whitespace.problems), args.json)
+
+
+def scan_secrets(args):
+    return _report(*_scan(args.paths, lambda _path, text: secrets.find(text)), args.json)
+
+
+def fix(args):
+    changed = 0
+    for path in collect(args.paths):
+        text = read_text(path)
+        if text is None:
+            continue
+        cleaned = whitespace.clean(path, text)
+        if cleaned != text:
+            changed += 1
+            if not args.dry_run:
+                path.write_bytes(cleaned.encode("utf-8"))
+            print(f"{'would fix' if args.dry_run else 'fixed'}: {path}")
+    print(f"{changed} file(s) {'need fixing' if args.dry_run else 'fixed'}")
+    return 1 if args.dry_run and changed else 0
+
+
+def summary(args):
+    def git(*command):
+        return subprocess.run(
+            ["git", "-C", args.root, *command], capture_output=True, text=True
+        )
+
+    if git("rev-parse", "--git-dir").returncode != 0:
+        print(f"not a Git repository: {args.root}", file=sys.stderr)
+        return 2
+    branch = git("branch", "--show-current").stdout.strip() or "(detached)"
+    files = [f for f in git("ls-files", "-z").stdout.split("\0") if f]
+    types = Counter(Path(f).suffix or "[no extension]" for f in files).most_common(10)
+    uncommitted = len(git("status", "--porcelain").stdout.splitlines())
+    if args.json:
+        print(json.dumps({"branch": branch, "files": len(files),
+                          "uncommitted": uncommitted, "types": dict(types)}, indent=2))
+    else:
+        print(f"Branch: {branch}\nTracked files: {len(files)}\nUncommitted: {uncommitted}")
+        for extension, count in types:
+            print(f"  {extension}: {count}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="atlas-tools", description="Small repository checks.")
+    parser.add_argument("--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, handler, help_text in [
+        ("check", check, "report whitespace problems and merge markers"),
+        ("secrets", scan_secrets, "look for credentials"),
+        ("fix", fix, "fix whitespace and line endings"),
+    ]:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument("paths", nargs="*", default=["."])
+        sub.set_defaults(handler=handler)
+        if name == "fix":
+            sub.add_argument("--dry-run", action="store_true", help="only list files")
+        else:
+            sub.add_argument("--json", action="store_true")
+    sub = commands.add_parser("summary", help="branch, files and types")
+    sub.add_argument("root", nargs="?", default=".")
+    sub.add_argument("--json", action="store_true")
+    sub.set_defaults(handler=summary)
+
+    args = parser.parse_args(argv)
+    try:
+        return args.handler(args)
+    except OSError as error:
+        print(f"atlas-tools: {error}", file=sys.stderr)
+        return 2
