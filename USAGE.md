@@ -1,0 +1,93 @@
+# Atlas Tools
+
+Catch the small things before they reach a commit: stray whitespace, Windows line
+endings, leftover merge markers, credentials, and personal email addresses in your history.
+
+One command, Python only, no dependencies.
+
+## Install
+
+```bash
+pipx install git+https://github.com/Arax7X/atlas-tools
+```
+
+Or clone and run `./bin/atlas-tools`.
+
+## Use
+
+```bash
+atlas-tools check            # report problems with file and line
+atlas-tools fix --dry-run    # list what would change
+atlas-tools fix              # fix whitespace and line endings
+atlas-tools secrets          # look for keys, tokens and webhook URLs
+atlas-tools history          # names and emails your commits expose
+atlas-tools summary          # branch, file types, uncommitted count
+```
+
+```console
+$ atlas-tools check
+app.py:1: trailing whitespace
+app.py:2: merge conflict marker
+2 problem(s) in 1 file(s)
+```
+
+Each command takes files or folders and defaults to the current one.
+`check`, `secrets`, `history` and `summary` accept `--json`.
+
+Exit codes: `0` clean, `1` problems found, `2` could not run.
+
+## Before you make a repository public
+
+```console
+$ atlas-tools history
+PUBLIC   Jane Doe <j***@example.com>  4 commit(s), latest 3f9c1a2b7e, author/committer
+private  jane <1***@users.noreply.github.com>  12 commit(s), latest a81d0c55f1, author/committer
+1 public address(es) in 2 identit(ies)
+```
+
+It reads every local branch and tag, including `Co-authored-by` lines. Addresses are
+masked so that CI logs do not leak them; `--show` prints them in full.
+GitHub's private `noreply` addresses pass, and `--allow REGEX` accepts others.
+
+To clean up, write a mailmap and rewrite with
+[git-filter-repo](https://github.com/newren/git-filter-repo):
+
+```bash
+atlas-tools history --mailmap "jane <1+jane@users.noreply.github.com>" > /tmp/mailmap
+git filter-repo --mailmap /tmp/mailmap     # rewrites history: back up first
+```
+
+It does not read file contents or commit message text, apart from `Co-authored-by`.
+It also cannot see copies GitHub keeps, such as old pull requests.
+
+## As a pre-commit hook
+
+```yaml
+repos:
+  - repo: https://github.com/Arax7X/atlas-tools
+    rev: v0.3.1
+    hooks:
+      - id: atlas-check
+      - id: atlas-secrets
+```
+
+## Good to know
+
+- Files ignored by Git are skipped, as are binary files and files over 5 MB.
+- Markdown's two-space line break is kept.
+- `fix` never removes merge markers; those need you to choose.
+- `fix` leaves `.patch` and `.diff` files alone, and keeps CRLF in `.bat` and `.cmd`
+  files and wherever `.gitattributes` or `core.autocrlf` asks for it.
+- The secret scan knows a handful of common formats. A clean result does not prove
+  there are no secrets, and it does not look at Git history.
+- To allow a known fake value, put `atlas: allow-secret` on that line.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## License
+
+MIT
