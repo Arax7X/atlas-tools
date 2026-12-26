@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import __version__, secrets, whitespace
+from . import __version__, history, secrets, whitespace
 from .files import collect, read_text
 
 
@@ -80,6 +80,45 @@ def summary(args):
     return 0
 
 
+def show_history(args):
+    if history.is_shallow(args.root):
+        print("atlas-tools: shallow clone, older commits are not checked", file=sys.stderr)
+        return 2
+    people = history.identities(args.root)
+    exposed = [p for p in people if not history.is_private(p["email"], args.allow)]
+
+    if args.mailmap:
+        replacement = args.mailmap.strip()
+        if not history.CO_AUTHOR.match(replacement):
+            print('atlas-tools: --mailmap needs "Name <email>"', file=sys.stderr)
+            return 2
+        # A mailmap has to hold the real addresses, so nothing is masked here.
+        for p in exposed:
+            print(f"{replacement} {p['name']} <{p['email']}>")
+        return 0
+
+    rows = [
+        {
+            "name": p["name"],
+            "email": p["email"] if args.show else history.mask(p["email"]),
+            "roles": sorted(p["roles"]),
+            "commits": len(p["shas"]),
+            "latest": p["shas"][0][:10],
+            "exposed": p in exposed,
+        }
+        for p in people
+    ]
+    if args.json:
+        print(json.dumps({"identities": rows}, indent=2))
+    else:
+        for r in rows:
+            label = "PUBLIC " if r["exposed"] else "private"
+            print(f"{label}  {r['name']} <{r['email']}>  "
+                  f"{r['commits']} commit(s), latest {r['latest']}, {'/'.join(r['roles'])}")
+        print(f"{len(exposed)} public address(es) in {len(rows)} identit(ies)")
+    return 1 if exposed else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="atlas-tools", description="Small repository checks.")
     parser.add_argument("--version", action="version", version=__version__)
@@ -100,6 +139,16 @@ def main(argv=None):
     sub.add_argument("root", nargs="?", default=".")
     sub.add_argument("--json", action="store_true")
     sub.set_defaults(handler=summary)
+
+    sub = commands.add_parser("history", help="names and emails your commits expose")
+    sub.add_argument("root", nargs="?", default=".")
+    sub.add_argument("--allow", action="append", default=[], metavar="REGEX",
+                     help="treat matching addresses as fine to publish")
+    sub.add_argument("--show", action="store_true", help="print addresses in full")
+    sub.add_argument("--mailmap", metavar='"NAME <EMAIL>"',
+                     help="print a mailmap replacing public identities with this one")
+    sub.add_argument("--json", action="store_true")
+    sub.set_defaults(handler=show_history)
 
     args = parser.parse_args(argv)
     try:

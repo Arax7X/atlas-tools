@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- New `history` command: finds public email addresses in commit authors, committers
+  and co-authors, masked by default, with a `--mailmap` helper for rewriting
+
 ## 0.2.0
 
 - One installable `atlas-tools` command
