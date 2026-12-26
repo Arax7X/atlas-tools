@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Whitespace, merge-marker and secret checks for any repository"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Arax7X" }]
 
 [project.scripts]
