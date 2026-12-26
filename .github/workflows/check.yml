@@ -21,3 +21,28 @@ jobs:
         run: |
           atlas-tools check .
           atlas-tools secrets .
+
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # pull requests are compared with their base
+      - name: Plant a fake key and a messy line
+        run: |
+          mkdir planted
+          printf 'key = %s%s \n' AKIA ABCDEFGHIJKLMNOP > planted/config.txt
+      - name: Run the action on it
+        id: planted
+        continue-on-error: true
+        uses: ./
+        with:
+          path: planted
+          only-changed: "false"
+      - name: It must have failed
+        run: test "${{ steps.planted.outcome }}" = failure
+      - name: Remove the planted file
+        run: rm -rf planted
+      - name: A clean repository passes
+        uses: ./

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- New GitHub Action: marks leaked keys and whitespace problems on pull requests
+- `check` and `secrets` accept `--changed-since` and `--github`
+
 ## 0.3.1
 
 - `fix` no longer rewrites patch files, and keeps CRLF in batch files and wherever

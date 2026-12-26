@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-tools"
-version = "0.3.1"
+version = "0.4.0"
 description = "Whitespace, merge-marker and secret checks for any repository"
 readme = "README.md"
 license = { text = "MIT" }

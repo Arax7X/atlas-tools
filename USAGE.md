@@ -71,6 +71,31 @@ repos:
       - id: atlas-secrets
 ```
 
+## In GitHub Actions
+
+Problems are marked on the lines of the pull request. Keys are reported by kind and line,
+never printed.
+
+```yaml
+name: Repository checks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  atlas-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # needed to see which files the pull request changes
+      - uses: Arax7X/atlas-tools@v0.4.0
+```
+
+On a pull request only the files it adds or changes are checked. Set `only-changed: false`
+to check everything, or `whitespace: false` to look for keys only. It checks the files as
+they are now: a key added and removed again within the same pull request is still in Git
+history, so revoke any key that was ever committed.
+
 ## Good to know
 
 - Files ignored by Git are skipped, as are binary files and files over 5 MB.

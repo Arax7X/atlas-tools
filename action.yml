@@ -1,0 +1,33 @@
+name: Atlas Tools checks
+description: Mark leaked keys and whitespace problems on the lines of a pull request
+inputs:
+  path:
+    description: Folder or file to check
+    default: "."
+  whitespace:
+    description: Also check whitespace and merge markers
+    default: "true"
+  only-changed:
+    description: On pull requests, check only files that the pull request adds or changes
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # Passed as variables so that input text is never run as shell code.
+        TARGET: ${{ inputs.path }}
+        WHITESPACE: ${{ inputs.whitespace }}
+        ONLY_CHANGED: ${{ inputs.only-changed }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        # -I keeps Python from importing files out of the repository being checked.
+        atlas() {
+          python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from atlas_tools.cli import main; raise SystemExit(main())' "$GITHUB_ACTION_PATH" "$@"
+        }
+        args=(--github)
+        if [[ "$ONLY_CHANGED" == "true" && -n "$BASE" ]]; then args+=(--changed-since "$BASE"); fi
+        failed=0
+        atlas secrets "${args[@]}" -- "$TARGET" || failed=1
+        if [[ "$WHITESPACE" == "true" ]]; then atlas check "${args[@]}" -- "$TARGET" || failed=1; fi
+        exit $failed

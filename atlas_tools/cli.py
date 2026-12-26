@@ -6,12 +6,17 @@ from collections import Counter
 from pathlib import Path
 
 from . import __version__, history, secrets, whitespace
+from .changes import annotation, changed_files
 from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, unreadable, wants_crlf
 
 
-def _scan(paths, finder, reader=read_text, limit=MAX_BYTES):
+def _scan(paths, finder, reader=read_text, limit=MAX_BYTES, since=None):
     findings, checked, skipped = [], 0, []
-    for path in collect(paths):
+    files = collect(paths)
+    if since:
+        changed = changed_files(paths, since)
+        files = [p for p in files if p.resolve() in changed]
+    for path in files:
         text = reader(path)
         if text is None:
             if unreadable(path, limit):
@@ -25,8 +30,14 @@ def _scan(paths, finder, reader=read_text, limit=MAX_BYTES):
     return findings, checked, skipped
 
 
-def _report(findings, checked, skipped, as_json):
-    if as_json:
+def _report(findings, checked, skipped, as_json, github=False):
+    if github:
+        for f in findings:
+            print(annotation("error", f["problem"], f["file"], f["line"]))
+        for name in skipped:
+            print(annotation("warning", "not checked (not UTF-8 or too large)", name))
+        print(f"{len(findings)} problem(s) in {checked} file(s)")
+    elif as_json:
         print(json.dumps(
             {"checked": checked, "skipped": skipped, "findings": findings}, indent=2))
     else:
@@ -43,13 +54,14 @@ def _problems(path, text):
 
 
 def check(args):
-    return _report(*_scan(args.paths, _problems), args.json)
+    found = _scan(args.paths, _problems, since=args.changed_since)
+    return _report(*found, args.json, args.github)
 
 
 def scan_secrets(args):
     found = _scan(args.paths, lambda _path, text: secrets.find(text),
-                  read_loose, SECRET_MAX_BYTES)
-    return _report(*found, args.json)
+                  read_loose, SECRET_MAX_BYTES, args.changed_since)
+    return _report(*found, args.json, args.github)
 
 
 def fix(args):
@@ -147,7 +159,12 @@ def main(argv=None):
         if name == "fix":
             sub.add_argument("--dry-run", action="store_true", help="only list files")
         else:
-            sub.add_argument("--json", action="store_true")
+            output = sub.add_mutually_exclusive_group()
+            output.add_argument("--json", action="store_true")
+            output.add_argument("--github", action="store_true",
+                                help="print findings as GitHub Actions annotations")
+            sub.add_argument("--changed-since", metavar="REF",
+                             help="only files added or changed since this commit or branch")
     sub = commands.add_parser("summary", help="branch, files and types")
     sub.add_argument("root", nargs="?", default=".")
     sub.add_argument("--json", action="store_true")
