@@ -120,6 +120,18 @@ class FixChanged(Repo):
         self.assertEqual((self.root / "old.txt").read_text(encoding="utf-8"), "a  \n")
         self.assertEqual((self.root / "new.txt").read_text(encoding="utf-8"), "b\n")
 
+class FixIgnore(unittest.TestCase):
+    def test_ignored_file_is_not_touched(self):
+        import contextlib, io, tempfile
+        from pathlib import Path
+        from atlas_tools.cli import main
+        with tempfile.TemporaryDirectory() as folder:
+            keep = Path(folder) / "keep.txt"
+            keep.write_bytes(b"a   \n")
+            with contextlib.redirect_stdout(io.StringIO()):
+                main(["fix", folder, "--ignore", "keep.txt"])
+            self.assertEqual(keep.read_bytes(), b"a   \n")
+
 
 if __name__ == "__main__":
     unittest.main()

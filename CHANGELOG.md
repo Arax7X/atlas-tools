@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `fix --ignore` leaves matching files alone.
 - GitLab access tokens are found
 
 ## 0.4.0

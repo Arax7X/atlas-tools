@@ -72,6 +72,8 @@ def fix(args):
     if args.changed_since:
         changed_paths = changed_files(args.paths, args.changed_since)
         files = [p for p in files if p.resolve() in changed_paths]
+    files = [p for p in files
+             if not any(fnmatch(p.as_posix(), g) or fnmatch(p.name, g) for g in args.ignore)]
     for path in files:
         text = read_text(path)
         if text is None:
@@ -164,6 +166,8 @@ def main(argv=None):
         sub.set_defaults(handler=handler)
         if name == "fix":
             sub.add_argument("--dry-run", action="store_true", help="only list files")
+            sub.add_argument("--ignore", action="append", default=[], metavar="GLOB",
+                             help="leave matching files alone; can be repeated")
             sub.add_argument("--changed-since", metavar="REF",
                              help="only files added or changed since this commit or branch")
         else:
