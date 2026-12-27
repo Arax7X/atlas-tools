@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from fnmatch import fnmatch
 from pathlib import Path
 
 from . import __version__, history, secrets, whitespace
@@ -10,12 +11,13 @@ from .changes import annotation, changed_files
 from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, unreadable, wants_crlf
 
 
-def _scan(paths, finder, reader=read_text, limit=MAX_BYTES, since=None):
+def _scan(paths, finder, reader=read_text, limit=MAX_BYTES, since=None, ignore=()):
     findings, checked, skipped = [], 0, []
     files = collect(paths)
     if since:
         changed = changed_files(paths, since)
         files = [p for p in files if p.resolve() in changed]
+    files = [p for p in files if not any(fnmatch(p.as_posix(), g) or fnmatch(p.name, g) for g in ignore)]
     for path in files:
         text = reader(path)
         if text is None:
@@ -54,13 +56,13 @@ def _problems(path, text):
 
 
 def check(args):
-    found = _scan(args.paths, _problems, since=args.changed_since)
+    found = _scan(args.paths, _problems, since=args.changed_since, ignore=args.ignore)
     return _report(*found, args.json, args.github)
 
 
 def scan_secrets(args):
     found = _scan(args.paths, lambda _path, text: secrets.find(text),
-                  read_loose, SECRET_MAX_BYTES, args.changed_since)
+                  read_loose, SECRET_MAX_BYTES, args.changed_since, args.ignore)
     return _report(*found, args.json, args.github)
 
 
@@ -163,6 +165,8 @@ def main(argv=None):
             output.add_argument("--json", action="store_true")
             output.add_argument("--github", action="store_true",
                                 help="print findings as GitHub Actions annotations")
+            sub.add_argument("--ignore", action="append", default=[], metavar="GLOB",
+                             help="leave out matching files; can be repeated")
             sub.add_argument("--changed-since", metavar="REF",
                              help="only files added or changed since this commit or branch")
     sub = commands.add_parser("summary", help="branch, files and types")

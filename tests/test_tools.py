@@ -97,6 +97,12 @@ class GitLab(unittest.TestCase):
         value = "glpat-" + "a1" * 10
         self.assertEqual(list(secrets.find(value)), [(1, "GitLab token")])
 
+class Ignore(Repo):
+    def test_ignored_files_are_left_out(self):
+        (self.root / "a.min.js").write_text("x  \n", encoding="utf-8")
+        self.assertEqual(run("check", str(self.root))[0], 1)
+        self.assertEqual(run("check", str(self.root), "--ignore", "*.min.js")[0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
