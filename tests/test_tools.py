@@ -103,6 +103,23 @@ class Ignore(Repo):
         self.assertEqual(run("check", str(self.root))[0], 1)
         self.assertEqual(run("check", str(self.root), "--ignore", "*.min.js")[0], 0)
 
+class FixChanged(Repo):
+    def test_old_files_are_left_alone(self):
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t",
+                            *args], check=True, capture_output=True)
+        git("init", "-q")
+        (self.root / "old.txt").write_text("a  \n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-qm", "one")
+        git("tag", "base")
+        (self.root / "new.txt").write_text("b  \n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-qm", "two")
+        run("fix", str(self.root), "--changed-since", "base")
+        self.assertEqual((self.root / "old.txt").read_text(encoding="utf-8"), "a  \n")
+        self.assertEqual((self.root / "new.txt").read_text(encoding="utf-8"), "b\n")
+
 
 if __name__ == "__main__":
     unittest.main()

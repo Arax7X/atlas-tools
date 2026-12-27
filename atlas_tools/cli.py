@@ -68,7 +68,11 @@ def scan_secrets(args):
 
 def fix(args):
     changed = 0
-    for path in collect(args.paths):
+    files = collect(args.paths)
+    if args.changed_since:
+        changed_paths = changed_files(args.paths, args.changed_since)
+        files = [p for p in files if p.resolve() in changed_paths]
+    for path in files:
         text = read_text(path)
         if text is None:
             continue
@@ -160,6 +164,8 @@ def main(argv=None):
         sub.set_defaults(handler=handler)
         if name == "fix":
             sub.add_argument("--dry-run", action="store_true", help="only list files")
+            sub.add_argument("--changed-since", metavar="REF",
+                             help="only files added or changed since this commit or branch")
         else:
             output = sub.add_mutually_exclusive_group()
             output.add_argument("--json", action="store_true")
