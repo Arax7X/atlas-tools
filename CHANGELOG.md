@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- GitLab access tokens are found
+
 ## 0.4.0
 
 - New GitHub Action: marks leaked keys and whitespace problems on pull requests

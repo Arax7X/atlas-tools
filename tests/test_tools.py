@@ -92,6 +92,11 @@ class Tools(Repo):
     def test_empty_file_is_fine(self):
         self.assertEqual(list(whitespace.problems(Path("e"), "")), [])
 
+class GitLab(unittest.TestCase):
+    def test_gitlab_token_is_found(self):
+        value = "glpat-" + "a1" * 10
+        self.assertEqual(list(secrets.find(value)), [(1, "GitLab token")])
+
 
 if __name__ == "__main__":
     unittest.main()
