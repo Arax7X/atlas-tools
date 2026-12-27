@@ -116,3 +116,10 @@ python3 -m unittest discover -s tests
 ## License
 
 MIT
+
+## Narrowing a run
+
+```sh
+atlas-tools check --ignore '*.min.js'
+atlas-tools fix --changed-since origin/main
+```
