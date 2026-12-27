@@ -123,3 +123,7 @@ MIT
 atlas-tools check --ignore '*.min.js'
 atlas-tools fix --changed-since origin/main
 ```
+
+## Protecting files from fix
+
+`atlas-tools fix --ignore '*.snap'` leaves matching files as they are.
