@@ -11,13 +11,28 @@ from .changes import annotation, changed_files
 from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, unreadable, wants_crlf
 
 
+def _ignored(path, roots, globs):
+    """A glob matches a file's path or name, or a folder inside what is being scanned."""
+    folders = []
+    for root in map(Path, roots):
+        if root.is_dir() and path.is_relative_to(root):
+            parts = path.relative_to(root).parts[:-1]
+            folders += parts
+            folders += ["/".join(parts[:n]) for n in range(2, len(parts) + 1)]
+    return any(
+        fnmatch(path.as_posix(), g) or fnmatch(path.name, g)
+        or any(fnmatch(folder, g.rstrip("/")) for folder in folders)
+        for g in globs
+    )
+
+
 def _scan(paths, finder, reader=read_text, limit=MAX_BYTES, since=None, ignore=()):
     findings, checked, skipped = [], 0, []
     files = collect(paths)
     if since:
         changed = changed_files(paths, since)
         files = [p for p in files if p.resolve() in changed]
-    files = [p for p in files if not any(fnmatch(p.as_posix(), g) or fnmatch(p.name, g) for g in ignore)]
+    files = [p for p in files if not _ignored(p, paths, ignore)]
     for path in files:
         text = reader(path)
         if text is None:
@@ -72,8 +87,7 @@ def fix(args):
     if args.changed_since:
         changed_paths = changed_files(args.paths, args.changed_since)
         files = [p for p in files if p.resolve() in changed_paths]
-    files = [p for p in files
-             if not any(fnmatch(p.as_posix(), g) or fnmatch(p.name, g) for g in args.ignore)]
+    files = [p for p in files if not _ignored(p, args.paths, args.ignore)]
     for path in files:
         text = read_text(path)
         if text is None:

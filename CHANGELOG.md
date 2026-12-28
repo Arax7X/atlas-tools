@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--ignore vendor` leaves out the whole folder, not only a file of that name
 - The example AWS key from Amazon's documentation is no longer reported
 - `fix --ignore` leaves matching files alone.
 - GitLab access tokens are found

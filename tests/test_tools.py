@@ -143,3 +143,15 @@ class DocumentedKeys(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IgnoredFolders(Repo):
+    def test_a_folder_name_leaves_out_everything_inside(self):
+        self.write("vendor/lib/a.py", "x \n")
+        self.write("src/vendor.py", "y \n")
+        for glob in ("vendor", "vendor/", "vendor/lib"):
+            out = run("check", "--ignore", glob, str(self.root))[1]
+            self.assertNotIn("a.py", out, glob)
+            self.assertIn("vendor.py", out, glob)
+        run("fix", "--ignore", "vendor", str(self.root))
+        self.assertEqual((self.root / "vendor/lib/a.py").read_bytes(), b"x \n")
