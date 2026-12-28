@@ -18,6 +18,8 @@ PATTERNS = [
 ]
 COMPILED = [(name, re.compile(pattern)) for name, pattern in PATTERNS]
 ALLOW = "atlas: allow-secret"
+# The made-up key ids in AWS's own documentation all end this way.
+DOCUMENTED = re.compile(r"AKIA[0-9A-Z]{9}EXAMPLE")
 
 
 def find(text: str):
@@ -26,5 +28,5 @@ def find(text: str):
         if ALLOW in line:
             continue
         for name, pattern in COMPILED:
-            if pattern.search(line):
+            if any(not DOCUMENTED.fullmatch(found.group()) for found in pattern.finditer(line)):
                 yield number, name

@@ -133,5 +133,13 @@ class FixIgnore(unittest.TestCase):
             self.assertEqual(keep.read_bytes(), b"a   \n")
 
 
+class DocumentedKeys(unittest.TestCase):
+    def test_the_aws_documentation_key_is_not_a_leak(self):
+        example = "AKIA" + "IOSFODNN7" + "EXAMPLE"
+        real = "AKIA" + "Q" * 16
+        self.assertEqual(list(secrets.find(f"key = {example}")), [])
+        self.assertEqual(list(secrets.find(f"{example} {real}")), [(1, "AWS access key")])
+
+
 if __name__ == "__main__":
     unittest.main()

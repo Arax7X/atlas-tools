@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The example AWS key from Amazon's documentation is no longer reported
 - `fix --ignore` leaves matching files alone.
 - GitLab access tokens are found
 
