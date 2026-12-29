@@ -48,6 +48,13 @@ class History(unittest.TestCase):
         sam = [p for p in json.loads(out)["identities"] if p["name"] == "Sam"][0]
         self.assertEqual((code, sam["roles"], sam["exposed"]), (1, ["co-author"], True))
 
+    def test_signed_off_by_is_checked(self):
+        self.commit(f"c\n\nSigned-off-by: Sam <{PUBLIC}>")
+        code, out = run("history", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("Sam <j***@example.com>", out)
+        self.assertIn("signer", out)
+
     def test_allow(self):
         self.commit(email=PUBLIC)
         self.assertEqual(run("history", "--allow", r".*@example\.com", self.root)[0], 0)

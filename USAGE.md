@@ -45,7 +45,7 @@ private  jane <1***@users.noreply.github.com>  12 commit(s), latest a81d0c55f1, 
 1 public address(es) in 2 identit(ies)
 ```
 
-It reads every local branch and tag, including `Co-authored-by` lines. Addresses are
+It reads every local branch and tag, including `Co-authored-by` and `Signed-off-by` lines. Addresses are
 masked so that CI logs do not leak them; `--show` prints them in full.
 GitHub's private `noreply` addresses pass, and `--allow REGEX` accepts others.
 
@@ -57,7 +57,7 @@ atlas-tools history --mailmap "jane <1+jane@users.noreply.github.com>" > /tmp/ma
 git filter-repo --mailmap /tmp/mailmap     # rewrites history: back up first
 ```
 
-It does not read file contents or commit message text, apart from `Co-authored-by`.
+It does not read file contents or commit message text, apart from those two kinds of line.
 It also cannot see copies GitHub keeps, such as old pull requests.
 
 ## As a pre-commit hook

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Addresses in `Signed-off-by` lines are included in `history`.
 - Naming a folder that Git ignores, such as `dist`, checks it instead of reporting 0 files as clean.
 - `--ignore vendor` leaves out the whole folder, not only a file of that name
 - The example AWS key from Amazon's documentation is no longer reported

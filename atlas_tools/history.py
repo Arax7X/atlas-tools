@@ -3,8 +3,10 @@
 import re
 import subprocess
 
-# One record per commit: hash, author, committer and any co-authors.
-FORMAT = "%x1e%H%x00%an%x00%ae%x00%cn%x00%ce%x00%(trailers:key=Co-authored-by,valueonly,separator=%x1f)"
+# One record per commit: hash, author, committer, co-authors and sign-offs.
+FORMAT = ("%x1e%H%x00%an%x00%ae%x00%cn%x00%ce"
+          "%x00%(trailers:key=Co-authored-by,valueonly,separator=%x1f)"
+          "%x00%(trailers:key=Signed-off-by,valueonly,separator=%x1f)")
 PRIVATE = re.compile(r"(@users\.noreply\.github\.com|^noreply@[\w.-]+)$", re.IGNORECASE)
 CO_AUTHOR = re.compile(r"^\s*(.*?)\s*<([^<>]+)>\s*$")
 
@@ -29,12 +31,13 @@ def identities(root):
 
     found = {}
     for record in result.stdout.split("\x1e")[1:]:
-        sha, an, ae, cn, ce, trailers = record.rstrip("\n").split("\x00")
+        sha, an, ae, cn, ce, co_authors, signers = record.rstrip("\n").split("\x00")
         people = [(an, ae, "author"), (cn, ce, "committer")]
-        for trailer in trailers.split("\x1f"):
-            match = CO_AUTHOR.match(trailer)
-            if match:
-                people.append((*match.groups(), "co-author"))
+        for role, trailers in (("co-author", co_authors), ("signer", signers)):
+            for trailer in trailers.split("\x1f"):
+                match = CO_AUTHOR.match(trailer)
+                if match:
+                    people.append((*match.groups(), role))
         for name, email, role in people:
             entry = found.setdefault(
                 (name, email), {"name": name, "email": email, "roles": set(), "shas": []}
