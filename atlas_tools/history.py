@@ -45,6 +45,24 @@ def identities(root):
             entry["roles"].add(role)
             if sha not in entry["shas"]:
                 entry["shas"].append(sha)
+
+    # An annotated tag carries its own name and address, and is pushed with the history.
+    tags = subprocess.run(
+        ["git", "-C", root, "for-each-ref", "refs/tags",
+         "--format=%(*objectname)%00%(taggername)%00%(taggeremail)"],
+        capture_output=True, text=True, errors="replace",
+    )
+    for record in tags.stdout.splitlines():
+        sha, name, email = record.split("\x00")
+        email = email.strip("<>")
+        if not email:
+            continue
+        entry = found.setdefault(
+            (name, email), {"name": name, "email": email, "roles": set(), "shas": []}
+        )
+        entry["roles"].add("tagger")
+        if sha not in entry["shas"]:
+            entry["shas"].append(sha)
     return list(found.values())
 
 

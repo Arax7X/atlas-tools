@@ -55,6 +55,14 @@ class History(unittest.TestCase):
         self.assertIn("Sam <j***@example.com>", out)
         self.assertIn("signer", out)
 
+    def test_the_address_on_a_tag_is_checked(self):
+        self.commit()
+        self.git("tag", "-a", "v1", "-m", "v1", email=PUBLIC, name="Jane Doe")
+        code, out = run("history", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("Jane Doe <j***@example.com>  1 commit(s)", out)
+        self.assertIn("tagger", out)
+
     def test_allow(self):
         self.commit(email=PUBLIC)
         self.assertEqual(run("history", "--allow", r".*@example\.com", self.root)[0], 0)

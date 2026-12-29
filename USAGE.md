@@ -45,8 +45,8 @@ private  jane <1***@users.noreply.github.com>  12 commit(s), latest a81d0c55f1, 
 1 public address(es) in 2 identit(ies)
 ```
 
-It reads every local branch and tag, including `Co-authored-by` and `Signed-off-by` lines. Addresses are
-masked so that CI logs do not leak them; `--show` prints them in full.
+It reads every local branch and tag, including `Co-authored-by` and `Signed-off-by` lines, and who made
+each annotated tag. Addresses are masked so that CI logs do not leak them; `--show` prints them in full.
 GitHub's private `noreply` addresses pass, and `--allow REGEX` accepts others.
 
 To clean up, write a mailmap and rewrite with
