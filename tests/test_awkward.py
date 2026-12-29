@@ -63,5 +63,15 @@ class Awkward(Repo):
         ]:
             self.assertEqual(len(list(secrets.find(key))), 1, key[:8])
 
+
+class IgnoredFolder(Repo):
+    def test_a_named_ignored_folder_is_checked(self):
+        subprocess.run(["git", "-C", str(self.root), "init", "-q"], check=True)
+        self.write(".gitignore", "dist/\n")
+        self.write("dist/app.js", f"key = '{FAKE_AWS}'\n")
+        self.assertEqual(run("secrets", str(self.root))[0], 0)
+        self.assertEqual(run("secrets", str(self.root / "dist"))[0], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

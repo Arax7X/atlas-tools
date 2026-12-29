@@ -21,6 +21,12 @@ def _git_files(directory: Path):
         return None
     if result.returncode != 0:
         return None
+    if not result.stdout:
+        # Asked for an ignored folder, such as a build output: Git would list nothing in it.
+        ignored = subprocess.run(["git", "-C", str(directory), "check-ignore", "-q", "."],
+                                 capture_output=True)
+        if ignored.returncode == 0:
+            return None
     return [directory / os.fsdecode(name) for name in result.stdout.split(b"\0") if name]
 
 

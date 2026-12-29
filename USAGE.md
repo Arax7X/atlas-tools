@@ -98,7 +98,7 @@ history, so revoke any key that was ever committed.
 
 ## Good to know
 
-- Files ignored by Git are skipped, as are binary files and files over 5 MB.
+- Files ignored by Git are skipped unless you name them or their folder, as are binary files and files over 5 MB.
 - Markdown's two-space line break is kept.
 - `fix` never removes merge markers; those need you to choose.
 - `fix` leaves `.patch` and `.diff` files alone, and keeps CRLF in `.bat` and `.cmd`
