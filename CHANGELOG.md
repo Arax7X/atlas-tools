@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `check` and `fix` keep the tabs at the end of rows in `.tsv` and `.tab` files. They are empty columns, and `fix` used to delete them.
 - The name and address on annotated tags are included in `history`.
 - Addresses in `Signed-off-by` lines are included in `history`.
 - Naming a folder that Git ignores, such as `dist`, checks it instead of reporting 0 files as clean.

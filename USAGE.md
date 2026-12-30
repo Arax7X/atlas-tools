@@ -99,7 +99,7 @@ history, so revoke any key that was ever committed.
 ## Good to know
 
 - Files ignored by Git are skipped unless you name them or their folder, as are binary files and files over 5 MB.
-- Markdown's two-space line break is kept.
+- Markdown's two-space line break is kept, and so are trailing tabs in `.tsv` and `.tab` files.
 - `fix` never removes merge markers; those need you to choose.
 - `fix` leaves `.patch` and `.diff` files alone, and keeps CRLF in `.bat` and `.cmd`
   files and wherever `.gitattributes` or `core.autocrlf` asks for it.

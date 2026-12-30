@@ -64,6 +64,17 @@ class Awkward(Repo):
             self.assertEqual(len(list(secrets.find(key))), 1, key[:8])
 
 
+class Tables(Repo):
+    def test_empty_columns_at_the_end_of_a_row_are_kept(self):
+        table = self.write("a.tsv", "name\tphone\tnote\nann\t\t\n\t\t\n")
+        self.assertEqual(run("check", str(self.root))[0], 0)
+        self.write("b.tsv", "bob\t\t \n")
+        self.assertEqual(run("check", str(self.root))[0], 1)
+        run("fix", str(self.root))
+        self.assertEqual(table.read_bytes(), b"name\tphone\tnote\nann\t\t\n\t\t\n")
+        self.assertEqual((self.root / "b.tsv").read_bytes(), b"bob\t\t\n")
+
+
 class IgnoredFolder(Repo):
     def test_a_named_ignored_folder_is_checked(self):
         subprocess.run(["git", "-C", str(self.root), "init", "-q"], check=True)

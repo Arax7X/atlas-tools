@@ -5,6 +5,8 @@ from pathlib import Path
 MARKDOWN = {".md", ".markdown"}
 # A space at the start or end of a patch line is part of the patch.
 PATCHES = {".patch", ".diff"}
+# A tab at the end of a row in these is an empty column.
+TABLES = {".tsv", ".tab"}
 
 
 def _is_hard_break(path: Path, line: str) -> bool:
@@ -15,6 +17,10 @@ def _is_hard_break(path: Path, line: str) -> bool:
         and not line.endswith("\t  ")
         and line.strip() != ""
     )
+
+
+def _trimmed(path: Path, line: str) -> str:
+    return line.rstrip(" ") if path.suffix.lower() in TABLES else line.rstrip()
 
 
 def _unix(text: str) -> str:
@@ -36,7 +42,7 @@ def problems(path: Path, text: str, crlf: bool = False):
         line = raw.removesuffix("\r")
         if raw.endswith("\r"):
             yield number, "Windows line ending"
-        if line != line.rstrip() and not _is_hard_break(path, line):
+        if line != _trimmed(path, line) and not _is_hard_break(path, line):
             yield number, "trailing whitespace"
         if line.startswith(("<<<<<<< ", ">>>>>>> ")):
             yield number, "merge conflict marker"
@@ -49,7 +55,7 @@ def clean(path: Path, text: str, crlf: bool = False) -> str:
     if path.suffix.lower() in PATCHES:
         return text
     lines = _unix(text).split("\n")
-    fixed = [line if _is_hard_break(path, line) else line.rstrip() for line in lines]
+    fixed = [line if _is_hard_break(path, line) else _trimmed(path, line) for line in lines]
     result = "\n".join(fixed)
     if result and not result.endswith("\n"):
         result += "\n"
