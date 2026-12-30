@@ -124,6 +124,9 @@ atlas-tools check --ignore '*.min.js'
 atlas-tools fix --changed-since origin/main
 ```
 
+`--changed-since` covers committed, uncommitted and new files (not ones Git ignores). It needs Git 2.30
+or newer.
+
 ## Protecting files from fix
 
 `atlas-tools fix --ignore '*.snap'` leaves matching files as they are.

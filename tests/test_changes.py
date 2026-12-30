@@ -29,6 +29,21 @@ class Changes(Repo):
         self.assertNotIn("old.txt", out)
         self.assertNotIn(FAKE_AWS, out)
 
+    def test_work_that_is_not_committed_counts_as_changed(self):
+        self.git("init", "-q")
+        self.commit("edited.txt", "a\n")
+        self.commit("staged.txt", "a\n")
+        self.commit("old.txt", "a \n")
+        self.write("edited.txt", "a \n")
+        self.write("staged.txt", "a \n")
+        self.git("add", "staged.txt")
+        self.write("new.txt", "a \n")
+        code, out = run("check", "--changed-since", "HEAD", str(self.root))
+        self.assertEqual(code, 1, out)
+        for name in ("edited.txt", "staged.txt", "new.txt"):
+            self.assertIn(name, out)
+        self.assertNotIn("old.txt", out)
+
     def test_unknown_base_is_not_a_clean_result(self):
         self.git("init", "-q")
         self.commit("a.txt", "a\n")

@@ -11,17 +11,20 @@ def changed_files(paths, base: str):
     for raw in paths:
         path = Path(raw)
         folder, only = (path, ".") if path.is_dir() else (path.parent, path.name)
-        result = subprocess.run(
-            ["git", "-C", str(folder), "diff", "--name-only", "-z", "--diff-filter=ACMR",
-             "--relative", "--end-of-options", f"{base}...HEAD", "--", only],
-            capture_output=True,
-        )
-        if result.returncode != 0:
-            reason = result.stderr.decode("utf-8", "replace").strip()
-            raise OSError(f"couldn't compare with {base!r} "
-                          f"(in GitHub Actions, check out with fetch-depth: 0): {reason}")
-        changed.update((folder / os.fsdecode(name)).resolve()
-                       for name in result.stdout.split(b"\0") if name)
+        # The files are read as they are now, so edits that are not committed yet count,
+        # and so do new files that Git has not been told about.
+        for command in (
+            ["diff", "--name-only", "-z", "--diff-filter=ACMR", "--relative",
+             "--merge-base", "--end-of-options", base, "--", only],
+            ["ls-files", "-z", "--others", "--exclude-standard", "--", only],
+        ):
+            result = subprocess.run(["git", "-C", str(folder), *command], capture_output=True)
+            if result.returncode != 0:
+                reason = result.stderr.decode("utf-8", "replace").strip()
+                raise OSError(f"couldn't compare with {base!r} "
+                              f"(in GitHub Actions, check out with fetch-depth: 0): {reason}")
+            changed.update((folder / os.fsdecode(name)).resolve()
+                           for name in result.stdout.split(b"\0") if name)
     return changed
 
 
