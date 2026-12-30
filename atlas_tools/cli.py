@@ -6,7 +6,7 @@ from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
 
-from . import __version__, history, secrets, whitespace
+from . import __version__, history, past, secrets, whitespace
 from .changes import annotation, changed_files
 from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, unreadable, wants_crlf
 
@@ -75,7 +75,36 @@ def check(args):
     return _report(*found, args.json, args.github)
 
 
+def scan_past(args):
+    findings = []
+    for path in args.paths:
+        if not Path(path).exists():
+            raise FileNotFoundError(f"no such file or directory: {path}")
+        folder = Path(path) if Path(path).is_dir() else Path(path).parent
+        if history.is_shallow(str(folder)):
+            print("atlas-tools: shallow clone, older commits are not checked "
+                  "(in GitHub Actions, check out with fetch-depth: 0)", file=sys.stderr)
+            return 2
+        findings += [
+            f for f in past.find(path, args.changed_since)
+            if not _ignored(folder / f["file"], [folder], args.ignore)
+        ]
+    if args.json:
+        print(json.dumps({"findings": findings}, indent=2))
+    else:
+        for f in findings:
+            where = f"{f['problem']}, added in commit {f['commit'][:10]}"
+            if args.github:
+                print(annotation("error", where, f["file"], f["line"]))
+            else:
+                print(f"{f['file']}:{f['line']}: {where}")
+        print(f"{len(findings)} key(s) in history")
+    return 1 if findings else 0
+
+
 def scan_secrets(args):
+    if args.history:
+        return scan_past(args)
     found = _scan(args.paths, lambda _path, text: secrets.find(text),
                   read_loose, SECRET_MAX_BYTES, args.changed_since, args.ignore)
     return _report(*found, args.json, args.github)
@@ -178,6 +207,9 @@ def main(argv=None):
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument("paths", nargs="*", default=["."])
         sub.set_defaults(handler=handler)
+        if name == "secrets":
+            sub.add_argument("--history", action="store_true",
+                             help="look at every line commits added, including ones removed since")
         if name == "fix":
             sub.add_argument("--dry-run", action="store_true", help="only list files")
             sub.add_argument("--ignore", action="append", default=[], metavar="GLOB",

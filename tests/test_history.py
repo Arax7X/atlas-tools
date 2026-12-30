@@ -42,6 +42,28 @@ class History(unittest.TestCase):
         self.assertNotIn(PUBLIC, out)
         self.assertIn(PUBLIC, run("history", "--show", self.root)[1])
 
+    def test_a_removed_key_is_still_found_in_history(self):
+        key = "AKIA" + "ABCDEFGHIJKLMNOP"
+        file = Path(self.root, "my config.txt")
+        for text in ("a\n", f"a\nkey = {key}\n", "a\n"):
+            file.write_text(text)
+            self.git("add", "-A")
+            self.git("commit", "-q", "-m", "c")
+        self.assertEqual(run("secrets", self.root)[0], 0)
+        code, out = run("secrets", "--history", "--json", self.root)
+        found = json.loads(out)["findings"]
+        self.assertEqual(code, 1)
+        self.assertEqual([(f["file"], f["line"], f["problem"]) for f in found],
+                         [("my config.txt", 2, "AWS access key")])
+        self.assertNotIn(key, out)
+        self.assertEqual(run("secrets", "--history", "--ignore", "*.txt", self.root)[0], 0)
+        # Only the last commit: it removed the key and added nothing.
+        self.assertEqual(
+            run("secrets", "--history", "--changed-since", "HEAD~1", self.root)[0], 0)
+        self.assertEqual(
+            run("secrets", "--history", "--changed-since", "HEAD~2", self.root)[0], 1)
+        self.assertEqual(run("secrets", "--history", "--changed-since", "nope", self.root)[0], 2)
+
     def test_co_authors_are_checked(self):
         self.commit(f"c\n\nCo-authored-by: Sam <{PUBLIC}>")
         code, out = run("history", "--json", self.root)

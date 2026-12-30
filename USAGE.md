@@ -104,7 +104,7 @@ history, so revoke any key that was ever committed.
 - `fix` leaves `.patch` and `.diff` files alone, and keeps CRLF in `.bat` and `.cmd`
   files and wherever `.gitattributes` or `core.autocrlf` asks for it.
 - The secret scan knows a handful of common formats. A clean result does not prove
-  there are no secrets, and it does not look at Git history.
+  there are no secrets. It looks at Git history only with `--history`.
 - To allow a known fake value, put `atlas: allow-secret` on that line.
 
 ## Development
@@ -130,3 +130,14 @@ or newer.
 ## Protecting files from fix
 
 `atlas-tools fix --ignore '*.snap'` leaves matching files as they are.
+
+## Keys in history
+
+```sh
+atlas-tools secrets --history                               # every branch and tag
+atlas-tools secrets --history --changed-since origin/main   # only commits not on main
+```
+
+Removing a key in a later commit leaves it in Git history. `--history` looks at every line each
+commit added and reports the first commit that added each key. Revoke such a key. It does not read
+commit messages or binary files. It needs Git 2.31 or newer.
