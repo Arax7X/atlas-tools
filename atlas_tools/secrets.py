@@ -14,6 +14,7 @@ PATTERNS = [
     ("Stripe live key", r"\b[sr]k_live_[A-Za-z0-9]{20,}"),
     ("Google API key", r"\bAIza[0-9A-Za-z_-]{35}"),
     ("Discord webhook", r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]{40,}"),
+    ("database password", r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))"),
     ("Slack webhook", r"https://hooks\.slack\.com/services/T\w+/B\w+/\w{20,}"),
 ]
 COMPILED = [(name, re.compile(pattern)) for name, pattern in PATTERNS]
