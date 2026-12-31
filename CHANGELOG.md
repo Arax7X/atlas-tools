@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- age secret keys are reported.
 - HashiCorp Vault tokens are reported.
 - Grafana service account tokens are reported.
 - SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
