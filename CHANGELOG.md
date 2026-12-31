@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Grafana service account tokens are reported.
 - SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
 - A password inside a database connection address is reported, also for driver forms such as `postgresql+psycopg2`, for `rediss` and `amqps`, and for Redis addresses with no user name.
 - `secrets --history` finds keys that a commit added, even when a later one removed them.

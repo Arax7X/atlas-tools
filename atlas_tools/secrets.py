@@ -14,6 +14,7 @@ PATTERNS = [
     ("Stripe live key", r"\b[sr]k_live_[A-Za-z0-9]{20,}"),
     ("Google API key", r"\bAIza[0-9A-Za-z_-]{35}"),
     ("Discord webhook", r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]{40,}"),
+    ("Grafana service account token", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b"),
     ("database password", r"(?:postgres(?:ql)?|mysql|mariadb|mongodb|rediss?|amqps?)(?:\+[a-z0-9]+)?://[^\s/:@]*:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))"),
     ("SendGrid key", r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}"),
     ("PyPI token", r"\bpypi-AgE[A-Za-z0-9_-]{50,}"),
