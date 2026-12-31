@@ -18,6 +18,7 @@ PATTERNS = [
     ("HashiCorp Vault token", r"\bhv[sb]\.[A-Za-z0-9_-]{24,}"),
     ("age secret key", r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b"),
     ("Linear API key", r"\blin_api_[A-Za-z0-9]{40}\b"),
+    ("Postman API key", r"\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b"),
     ("database password", r"(?:postgres(?:ql)?|mysql|mariadb|mongodb|rediss?|amqps?)(?:\+[a-z0-9]+)?://[^\s/:@]*:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))"),
     ("SendGrid key", r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}"),
     ("PyPI token", r"\bpypi-AgE[A-Za-z0-9_-]{50,}"),
