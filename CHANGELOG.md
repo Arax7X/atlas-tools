@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
 - A password inside a database connection address is reported.
 - `secrets --history` finds keys that a commit added, even when a later one removed them.
 - `--changed-since` includes edits that are not committed yet and new files. Before, it could report a clean result without looking at them.
