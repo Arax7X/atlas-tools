@@ -3,7 +3,7 @@
 ## Unreleased
 
 - SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
-- A password inside a database connection address is reported.
+- A password inside a database connection address is reported, also for driver forms such as `postgresql+psycopg2`, for `rediss` and `amqps`, and for Redis addresses with no user name.
 - `secrets --history` finds keys that a commit added, even when a later one removed them.
 - `--changed-since` includes edits that are not committed yet and new files. Before, it could report a clean result without looking at them.
 - `check` and `fix` keep the tabs at the end of rows in `.tsv` and `.tab` files. They are empty columns, and `fix` used to delete them.
