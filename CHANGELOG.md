@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A template such as `%(password)s` or `#{ENV[...]}` in a database URL is no longer reported.
 - Finds Slack app tokens.
 - Finds passwords in JDBC URLs.
 - Finds Azure storage keys.
