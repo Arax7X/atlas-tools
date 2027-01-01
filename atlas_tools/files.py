@@ -91,7 +91,7 @@ def wants_crlf(path: Path) -> bool:
     def git(*args):
         try:
             return subprocess.run(
-                ["git", "-C", str(path.parent), *args], capture_output=True, text=True
+                ["git", "-C", str(path.parent), *args], capture_output=True, text=True, errors="replace"
             ).stdout.strip()
         except FileNotFoundError:
             return ""

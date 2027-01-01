@@ -135,7 +135,7 @@ def fix(args):
 def summary(args):
     def git(*command):
         return subprocess.run(
-            ["git", "-C", args.root, *command], capture_output=True, text=True
+            ["git", "-C", args.root, *command], capture_output=True, text=True, errors="replace"
         )
 
     top = git("rev-parse", "--show-toplevel")
