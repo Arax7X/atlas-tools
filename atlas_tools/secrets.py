@@ -36,6 +36,7 @@ PATTERNS = [
     ("Stripe webhook secret", r"\bwhsec_[A-Za-z0-9]{32,}"),
     ("Azure storage account key", r"\bAccountKey=[A-Za-z0-9+/]{80,}={0,2}"),
     ("Password in a JDBC URL", r"\bjdbc:[a-z0-9]+:[^\s\x22\x27]*[?&;]password=[^&;\s\x22\x27$<{]{4,}"),
+    ("Slack app token", r"\bxapp-\d-[A-Z0-9]+-\d+-[A-Za-z0-9]{32,}"),
     ("Grafana service account token", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b"),
     ("HashiCorp Vault token", r"\bhv[sb]\.[A-Za-z0-9_-]{24,}"),
     ("age secret key", r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b"),
