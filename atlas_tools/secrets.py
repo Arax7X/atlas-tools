@@ -33,6 +33,7 @@ PATTERNS = [
     ("Groq API key", r"\bgsk_[A-Za-z0-9]{52}\b"),
     ("Replicate API token", r"\br8_[A-Za-z0-9]{37}\b"),
     ("Microsoft Teams webhook URL", r"https://[A-Za-z0-9-]+\.webhook\.office\.com/webhookb2/[A-Za-z0-9@/_-]{40,}"),
+    ("Stripe webhook secret", r"\bwhsec_[A-Za-z0-9]{32,}"),
     ("Grafana service account token", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b"),
     ("HashiCorp Vault token", r"\bhv[sb]\.[A-Za-z0-9_-]{24,}"),
     ("age secret key", r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b"),
