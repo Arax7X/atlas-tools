@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 authors = [{ name = "Arax7X" }]
 
 [project.scripts]
-atlas-tools = "atlas_tools.cli:main"
+atlas-tools = "atlas_tools.cli:run"
 
 [tool.setuptools]
 packages = ["atlas_tools"]
