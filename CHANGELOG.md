@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cutting the output short, as with `| head`, no longer ends in an error.
 - A page break (a form feed on its own line) is no longer reported or removed.
 - Finds AWS secret access keys next to their usual setting name.
 - A database URL whose password holds an `@` is reported; before, it was missed.

@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
@@ -243,6 +244,20 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         return args.handler(args)
+    except BrokenPipeError:
+        raise
     except OSError as error:
         print(f"atlas-tools: {error}", file=sys.stderr)
         return 2
+
+
+def run():
+    """main(), but quiet when the reader of a pipe stops early, as `head` does."""
+    try:
+        code = main()
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:
+        # Send what is still buffered nowhere, so that exiting stays quiet too.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
