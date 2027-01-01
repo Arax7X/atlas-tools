@@ -14,6 +14,8 @@ from .files import MAX_BYTES, SECRET_MAX_BYTES, collect, read_loose, read_text, 
 
 def _ignored(path, roots, globs):
     """A glob matches a file's path or name, or a folder inside what is being scanned."""
+    # "./vendor", as a shell completes it, means "vendor".
+    globs = [g.removeprefix("./") for g in globs]
     folders = []
     for root in map(Path, roots):
         if root.is_dir() and path.is_relative_to(root):

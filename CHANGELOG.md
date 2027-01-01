@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--ignore ./vendor` works like `--ignore vendor`; before, it ignored nothing.
 - Redirected output on Windows no longer crashes on file names with letters outside its codepage.
 - A file name that is not valid UTF-8 no longer stops `summary`.
 - Cutting the output short, as with `| head`, no longer ends in an error.
