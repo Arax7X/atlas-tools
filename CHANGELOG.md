@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- A file name that is not valid UTF-8 no longer stops `summary` or `fix`.
+- Redirected output on Windows no longer crashes on file names with letters outside its codepage.
+- A file name that is not valid UTF-8 no longer stops `summary`.
 - Cutting the output short, as with `| head`, no longer ends in an error.
 - A page break (a form feed on its own line) is no longer reported or removed.
 - Finds AWS secret access keys next to their usual setting name.
