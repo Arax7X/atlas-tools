@@ -8,6 +8,8 @@ PATTERNS = [
     ("AWS secret access key",
      r"(?i)aws_?secret_?access_?key[\x22\x27]?\s*[:=]\s*[\x22\x27]?"
      r"(?![A-Za-z0-9/+]*EXAMPLEKEY)[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+=])"),
+    # Registries other than npm's own hand out tokens without a recognisable start.
+    ("npm auth token", r"//[^\s\x22\x27]+/:_(?:authToken|auth|password)=(?!npm_|[$<{*])[A-Za-z0-9+/=_.-]{16,}"),
     ("GitHub token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})"),
     ("Anthropic API key", r"\bsk-ant-[A-Za-z0-9_-]{32,}"),
     ("OpenAI API key", r"\bsk-(?:proj-|svcacct-)[A-Za-z0-9_-]{40,}"),

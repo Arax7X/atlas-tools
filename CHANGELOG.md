@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds the tokens that `.npmrc` files keep for a registry.
 - `--ignore ./vendor` works like `--ignore vendor`; before, it ignored nothing.
 - Redirected output on Windows no longer crashes on file names with letters outside its codepage.
 - A file name that is not valid UTF-8 no longer stops `summary`.
