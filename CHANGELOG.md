@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds a password written into a web, FTP or mail address, such as `https://user:password@host`.
 - Finds the tokens that `.npmrc` files keep for a registry.
 - `--ignore ./vendor` works like `--ignore vendor`; before, it ignored nothing.
 - Redirected output on Windows no longer crashes on file names with letters outside its codepage.

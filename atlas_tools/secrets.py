@@ -48,6 +48,13 @@ PATTERNS = [
     ("Linear API key", r"\blin_api_[A-Za-z0-9]{40}\b"),
     ("Postman API key", r"\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b"),
     ("database password", r"(?:postgres(?:ql)?|mysql|mariadb|mongodb|rediss?|amqps?)(?:\+[a-z0-9]+)?://[^\s/:@]*:(?![$<{*]|%\(|%s|#\{)[^\s/\x22\x27]{4,}@(?![^\s/\x22\x27]*@)(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))"),
+    # user:password in a web address, as a saved Git remote or a proxy setting has it.
+    ("password in a URL",
+     r"(?i)\b(?:https?|ftps?|smtps?)://[^\s/:@\x22\x27]+:"
+     r"(?!(?:password|passwd|pass|secret|token|changeme|x{3,})@)(?![$<{*%]|#\{)"
+     r"[^\s/\x22\x27<>{}]{6,}@(?![^\s/\x22\x27]*@)"
+     r"(?!(?:localhost|127\.0\.0\.1|(?:[\w-]+\.)*example(?:\.com|\.org|\.net)?)(?![\w.\-]))"
+     r"[A-Za-z0-9\[]"),
     ("SendGrid key", r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}"),
     ("PyPI token", r"\bpypi-AgE[A-Za-z0-9_-]{50,}"),
     ("Shopify token", r"\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b"),
