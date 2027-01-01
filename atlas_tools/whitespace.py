@@ -20,6 +20,9 @@ def _is_hard_break(path: Path, line: str) -> bool:
 
 
 def _trimmed(path: Path, line: str) -> str:
+    # A form feed on its own line is a page break, as in many licence texts.
+    if line == "\f":
+        return line
     return line.rstrip(" ") if path.suffix.lower() in TABLES else line.rstrip()
 
 

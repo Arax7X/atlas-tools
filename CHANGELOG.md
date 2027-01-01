@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A page break (a form feed on its own line) is no longer reported or removed.
 - Finds AWS secret access keys next to their usual setting name.
 - A database URL whose password holds an `@` is reported; before, it was missed.
 - A template such as `%(password)s` or `#{ENV[...]}` in a database URL is no longer reported.
