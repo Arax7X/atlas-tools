@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Database addresses with a stand-in such as `user:password@`, or a container's default login such as `postgres:postgres@postgres`, are no longer reported.
 - `history --allow` with a pattern that is not valid, such as `*@example.com`, says so and exits 2; before, it crashed with exit 1, which means "problems found".
 - Finds a password written into a web, FTP or mail address, such as `https://user:password@host`.
 - Finds the tokens that `.npmrc` files keep for a registry.

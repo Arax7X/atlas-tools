@@ -64,9 +64,25 @@ PATTERNS = [
     ("Slack webhook", r"https://hooks\.slack\.com/services/T\w+/B\w+/\w{20,}"),
 ]
 COMPILED = [(name, re.compile(pattern)) for name, pattern in PATTERNS]
+# What READMEs, .env examples and CI services write where a password goes.
+PLACEHOLDER = re.compile(r"(?i)://[^/:@]*:(?:password|passwd|pass|secret|token|changeme|x{3,})@$")
+# postgres:postgres@postgres is a container's default login on a network of its own.
+DEFAULT_LOGIN = re.compile(r"://([A-Za-z]+):\1@$")
 ALLOW = "atlas: allow-secret"
 # The made-up key ids in AWS's own documentation all end this way.
 DOCUMENTED = re.compile(r"AKIA[0-9A-Z]{9}EXAMPLE")
+
+
+def _harmless(kind, found):
+    """A made-up value that is meant to be seen."""
+    if kind != "database password":
+        return bool(DOCUMENTED.fullmatch(found.group()))
+    login = found.group()
+    if PLACEHOLDER.search(login):
+        return True
+    # A default login is only harmless for a host without a dot, such as a service name.
+    host = re.match(r"[\w-]*(?![\w.-])", found.string[found.end():])
+    return bool(DEFAULT_LOGIN.search(login) and host and host.group())
 
 
 def find(text: str):
@@ -75,5 +91,5 @@ def find(text: str):
         if ALLOW in line:
             continue
         for name, pattern in COMPILED:
-            if any(not DOCUMENTED.fullmatch(found.group()) for found in pattern.finditer(line)):
+            if any(not _harmless(name, found) for found in pattern.finditer(line)):
                 yield number, name
