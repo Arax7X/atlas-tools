@@ -1,10 +1,13 @@
+import io
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 
+from atlas_tools.cli import main
 from tests.test_tools import run
 
 PUBLIC = "jane.doe@example.com"
@@ -88,6 +91,14 @@ class History(unittest.TestCase):
     def test_allow(self):
         self.commit(email=PUBLIC)
         self.assertEqual(run("history", "--allow", r".*@example\.com", self.root)[0], 0)
+
+    def test_a_bad_allow_pattern_is_not_a_finding(self):
+        self.commit(email=PUBLIC)
+        error = io.StringIO()
+        with redirect_stderr(error), self.assertRaises(SystemExit) as stop:
+            main(["history", "--allow", "*@example.com", self.root])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("not a valid pattern", error.getvalue())
 
     def test_mailmap_rewrites_the_public_identity(self):
         self.commit(email=PUBLIC, name="Jane Doe")

@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -198,6 +199,14 @@ def show_history(args):
     return 1 if exposed else 0
 
 
+def _pattern(text):
+    try:
+        re.compile(text)
+    except re.error as error:
+        raise argparse.ArgumentTypeError(f"not a valid pattern: {text!r} ({error})") from None
+    return text
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="atlas-tools", description="Small repository checks.")
     parser.add_argument("--version", action="version", version=__version__)
@@ -235,7 +244,7 @@ def main(argv=None):
 
     sub = commands.add_parser("history", help="names and emails your commits expose")
     sub.add_argument("root", nargs="?", default=".")
-    sub.add_argument("--allow", action="append", default=[], metavar="REGEX",
+    sub.add_argument("--allow", action="append", default=[], metavar="REGEX", type=_pattern,
                      help="treat matching addresses as fine to publish")
     sub.add_argument("--show", action="store_true", help="print addresses in full")
     sub.add_argument("--mailmap", metavar='"NAME <EMAIL>"',

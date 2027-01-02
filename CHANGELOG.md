@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `history --allow` with a pattern that is not valid, such as `*@example.com`, says so and exits 2; before, it crashed with exit 1, which means "problems found".
 - Finds a password written into a web, FTP or mail address, such as `https://user:password@host`.
 - Finds the tokens that `.npmrc` files keep for a registry.
 - `--ignore ./vendor` works like `--ignore vendor`; before, it ignored nothing.
